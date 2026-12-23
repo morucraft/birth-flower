@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>What's Your Birth Flower? · MoruCraft by Moru Lee</title>
-  <meta name="description" content="Discover your hand-painted birth month flower by Korean artist Moru Lee, create a custom birthday card, and preview your family birth flower grid." />
+  <title>What's Your Birth Flower? · MoruCraft</title>
+  <meta name="description" content="Discover your birth month flower and its meaning, reproduced from original gouache paintings. Create a custom birthday card and preview your family birth flower grid." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -322,6 +322,8 @@
       margin-top: 8px;
     }
 
+    .shop-note { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+
     footer {
       text-align: center;
       margin-top: 42px;
@@ -337,9 +339,9 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="brand-pill">MoruCraft · Art by Moru Lee</div>
+      <div class="brand-pill">MoruCraft · Birth Month Flowers</div>
       <h1>What’s Your Birth Flower?</h1>
-      <p class="subtitle">Twelve hand-painted botanicals from <em>The Twelve Visitors</em>. Pick a month to explore its meaning, save a custom birthday card, or preview a family birth flower grid.</p>
+      <p class="subtitle">Twelve botanicals, reproduced from original gouache paintings, from our upcoming picture book <em>The Twelve Visitors</em>. Pick a month to explore its meaning, save a custom birthday card, or preview a family birth flower grid.</p>
     </header>
 
     <div class="tabs" role="tablist">
@@ -364,9 +366,11 @@
           <div class="quote-box" id="showQuote">“Blooming crimson even in the deepest winter.”</div>
           <p class="flower-desc" id="showDesc"></p>
           <div class="btn-row">
-            <a class="btn btn-primary" href="https://www.etsy.com/shop/MoruCraft" target="_blank" rel="noopener">🛍️ Shop Prints on Etsy</a>
+            <a class="btn btn-primary" id="shopPrimary" href="https://morucraft.etsy.com" target="_blank" rel="noopener">🛍️ Shop on Etsy</a>
+            <a class="btn btn-outline" id="shopSecondary" href="https://morucraft.etsy.com" target="_blank" rel="noopener" style="display:none"></a>
             <button class="btn btn-outline" id="goCardBtn">💌 Make a Card with This Flower</button>
           </div>
+          <p class="shop-note" id="shopNote"></p>
         </div>
       </div>
     </section>
@@ -391,7 +395,7 @@
           </div>
           <div class="btn-row">
             <button class="btn btn-primary" id="downloadCardBtn">⬇️ Download Card (PNG)</button>
-            <a class="btn btn-outline" href="https://www.etsy.com/shop/MoruCraft" target="_blank" rel="noopener">🖼️ View Framed Prints</a>
+            <a class="btn btn-outline" id="cardShopLink" href="https://morucraft.etsy.com" target="_blank" rel="noopener">🛍️ Get this flower on Etsy</a>
           </div>
         </div>
         <div class="preview-box">
@@ -415,7 +419,7 @@
             <button class="btn btn-outline" id="addMemberBtn">➕ Add Person (Max 6)</button>
             <button class="btn btn-primary" id="downloadFamBtn">⬇️ Save Preview</button>
           </div>
-          <p class="note">Want a museum-grade custom print or high-res digital file of your family grid? <a href="https://www.etsy.com/shop/MoruCraft" target="_blank" rel="noopener">Visit MoruCraft on Etsy →</a></p>
+          <p class="note">Planning a gift for your family? <a id="famShopLink" href="https://morucraft.etsy.com/listing/4646741315" target="_blank" rel="noopener">See the Family Birthday Calendar on Etsy →</a></p>
         </div>
         <div class="preview-box">
           <canvas id="famCanvas" width="1200" height="1500"></canvas>
@@ -447,6 +451,20 @@
       { m: 11, short: 'Nov', en: 'November',  name: 'White Chrysanthemum', kr: '흰국화',   meaning: 'Truth & Deep Respect',        quote: '“Fine white strokes radiating from a warm heart.”', desc: 'Set against olive gold, November’s chrysanthemum brings poise, gratitude, and calm.' },
       { m: 12, short: 'Dec', en: 'December',  name: 'Cotton Flower',       kr: '목화',     meaning: 'Comfort & Warmth',            quote: '“Soft white bolls against crisp winter blue.”', desc: 'Cozy cocoa branches and fluffy cotton—a gentle embrace for the coldest month of the year.' }
     ];
+
+    // Etsy links: IDs of listings that are live on the shop (checked 12/23). morucraft.etsy.com/listing/ID opens the listing.
+    const ETSY = id => `https://morucraft.etsy.com/listing/${id}`;
+    const SET12 = { id: 4640670414, label: 'Set of 12 Birth Month Flower Prints' };
+    const STICKERS = { id: 4640979274, label: 'Digital Stickers, Set of 12' };
+    const SINGLES = {
+      1: { id: 4642484799, label: 'Camellia Digital Art Print' },
+      2: { id: 4642476206, label: 'Plum Blossom Digital Art' }
+    };
+    function shopFor(m) {
+      const s = SINGLES[m];
+      if (s) return { primary: s, secondary: SET12, note: `Your month’s print is on Etsy, and the set includes all twelve flowers.` };
+      return { primary: SET12, secondary: STICKERS, note: `A single print for this month is coming soon. This flower is included in the set of 12.` };
+    }
 
     const imgCache = {};
     function loadImg(m) {
@@ -503,8 +521,24 @@
       document.getElementById('showKr').textContent = `${f.kr} · ${f.meaning}`;
       document.getElementById('showQuote').textContent = f.quote;
       document.getElementById('showDesc').textContent = f.desc;
+      const sh = shopFor(m);
+      const p = document.getElementById('shopPrimary');
+      p.href = ETSY(sh.primary.id);
+      p.textContent = `🛍️ ${sh.primary.label}`;
+      const s2 = document.getElementById('shopSecondary');
+      s2.href = ETSY(sh.secondary.id);
+      s2.textContent = sh.secondary.label;
+      s2.style.display = '';
+      document.getElementById('shopNote').textContent = sh.note;
+      const cl = document.getElementById('cardShopLink');
+      if (cl) cl.href = ETSY(sh.primary.id);
     }
     selectMonth(1);
+
+    cardMonthSel.addEventListener('change', () => {
+      const m = parseInt(cardMonthSel.value, 10) || 1;
+      document.getElementById('cardShopLink').href = ETSY(shopFor(m).primary.id);
+    });
 
     document.getElementById('goCardBtn').addEventListener('click', () => {
       cardMonthSel.value = String(currentMonth);
